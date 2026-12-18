@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Painel de Teste Serpro</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; background: #f4f6f8; }
+    .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .valor { font-size: 32px; font-weight: bold; color: #153b57; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #eee; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div>Total Consolidado</div>
+    <div class="valor" id="total">Carregando...</div>
+    <small id="atualizado"></small>
+  </div>
+
+  <div class="card">
+    <h3>Detalhamento</h3>
+    <table>
+      <thead><tr><th>Descrição</th><th>Valor (R$)</th></tr></thead>
+      <tbody id="tabela"></tbody>
+    </table>
+  </div>
+
+  <script>
+    fetch('./data.json?ts=' + Date.now())
+      .then(res => res.json())
+      .then(dados => {
+        document.getElementById('total').textContent = 'R$ ' + dados.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+        document.getElementById('atualizado').textContent = 'Atualizado em: ' + dados.generated_at;
+        
+        const tbody = document.getElementById('tabela');
+        tbody.innerHTML = dados.registros.map(item => `
+          <tr>
+            <td>${item.descricao}</td>
+            <td>R$ ${Number(item.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+          </tr>
+        `).join('');
+      })
+      .catch(err => {
+        document.getElementById('total').textContent = 'Erro ao ler data.json';
+      });
+  </script>
+</body>
+</html>
