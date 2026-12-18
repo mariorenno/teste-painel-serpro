@@ -1,0 +1,26 @@
+   name: Processar Dados Serpro
+
+   on:
+     push:
+       paths:
+         - 'dados_brutos/**'
+
+   permissions:
+     contents: write
+
+   jobs:
+     processar:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: actions/setup-python@v5
+           with:
+             python-version: '3.11'
+         - run: pip install pandas
+         - run: python gerar_json.py
+         - run: |
+             git config user.name "Robo Painel"
+             git config user.email "robo@github.com"
+             git add data.json
+             git commit -m "Atualiza data.json" || exit 0
+             git push
