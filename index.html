@@ -27,7 +27,7 @@
   </div>
 
   <script>
-    fetch('./data.json?ts=' + Date.now())
+    fetch('.dados_brutos/data.json?ts=' + Date.now())
       .then(res => res.json())
       .then(dados => {
         document.getElementById('total').textContent = 'R$ ' + dados.total.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
